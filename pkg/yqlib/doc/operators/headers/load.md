@@ -16,6 +16,8 @@ You can load files of the following supported types:
 
 Note that load_base64 only works for base64 encoded utf-8 strings.
 
+Use the `--properties-array-brackets` flag for `load_props` to read array paths in brackets, e.g. `pets[0].name`.
+
 ## Samples files for tests:
 
 ### yaml

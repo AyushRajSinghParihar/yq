@@ -95,7 +95,7 @@ var participleYqRules = []*participleYqRule{
 
 	{"LoadBase64", `load_?base64`, loadOp(NewBase64Decoder()), 0},
 
-	{"LoadProperties", `load_?props`, loadOp(NewPropertiesDecoder()), 0},
+	{"LoadProperties", `load_?props`, loadPropertiesOp(), 0},
 	simpleOp("load_?str|str_?load", loadStringOpType),
 	{"LoadYaml", `load`, loadOp(NewYamlDecoder(LoadYamlPreferences)), 0},
 
@@ -576,6 +576,14 @@ func loadOp(decoder Decoder) yqAction {
 func loadXMLOp(prefs XmlPreferences) yqAction {
 	return func(rawToken lexer.Token) (*token, error) {
 		return loadOp(NewXMLDecoder(prefs))(rawToken)
+	}
+}
+
+// loadPropertiesOp creates a decoder for each expression, like loadXMLOp. This also means the decoder
+// uses the preferences set by the command line flags, which are parsed after the lexer rules are created.
+func loadPropertiesOp() yqAction {
+	return func(rawToken lexer.Token) (*token, error) {
+		return loadOp(NewPropertiesDecoder())(rawToken)
 	}
 }
 

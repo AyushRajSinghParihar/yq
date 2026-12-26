@@ -229,4 +229,22 @@ testLoadDirWithOtherSecurityFlags() {
   rm -rf "$base"
 }
 
+testLoadPropsWithArrayBrackets() {
+  cat >test.properties <<EOL
+pets[0].name = cat
+pets[1].name = dog
+EOL
+
+  read -r -d '' expected << EOM
+pets:
+  - name: cat
+  - name: dog
+EOM
+
+  result=$(./yq -n --properties-array-brackets 'load_props("test.properties")' 2>&1)
+  assertEquals 0 $?
+  assertEquals "$expected" "$result"
+  rm test.properties
+}
+
 source ./scripts/shunit2

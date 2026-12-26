@@ -897,3 +897,31 @@ func TestLoadDisabledWithAllowedDirectory(t *testing.T) {
 		expectedError: "file operations have been disabled",
 	})
 }
+
+func TestLoadPropsUsesArrayBrackets(t *testing.T) {
+	if NewPropertiesDecoder() == nil {
+		t.Skip("no support for properties input")
+	}
+	original := ConfiguredPropertiesPreferences
+	t.Cleanup(func() { ConfiguredPropertiesPreferences = original })
+
+	t.Chdir(t.TempDir())
+	if err := os.WriteFile("pets.properties", []byte("pets[0].name = cat\npets[1].name = dog\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, s := range []struct {
+		useArrayBrackets bool
+		expected         string
+	}{
+		{false, "D0, P[], (!!map)::pets[0]:\n    name: cat\npets[1]:\n    name: dog\n"},
+		{true, "D0, P[], (!!map)::pets:\n    - name: cat\n    - name: dog\n"},
+	} {
+		ConfiguredPropertiesPreferences.UseArrayBrackets = s.useArrayBrackets
+		testScenario(t, &expressionScenario{
+			description: fmt.Sprintf("load_props with array brackets: %v", s.useArrayBrackets),
+			expression:  `load_props("pets.properties")`,
+			expected:    []string{s.expected},
+		})
+	}
+}
